@@ -39,3 +39,6 @@
 .skill-group .tags{margin-top:0}
 .empty-state{padding:25px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
 @media(max-width:620px){.links{gap:11px;font-size:.75rem}.nav .wrap{padding:0 14px}.logo{width:36px;height:36px}.filter-options button{font-size:.82rem;padding:7px 12px}.project-content{padding:19px}.skill-search{align-items:flex-start;flex-direction:column}.search-row{width:100%}.filter-bar{margin-bottom:16px}}
+
+/* Playground rule hints and schema preview */
+.field-hint{display:block;font-size:.75rem;line-height:1.4;color:#52685e;margin-top:5px}.field-error{font-weight:650}.preview-tabs{margin-bottom:10px}.preview-tabs button{font-size:.76rem;padding:6px 8px}.demo .schema{max-height:290px;overflow:auto}.feature .demo{min-width:0}.demo-inner>div{min-width:0}.demo-inner>form{min-width:0}

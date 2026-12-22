@@ -59,11 +59,27 @@ export const skills = [
 
 export const configurations = {
   inspection: [
-    { key: 'asset', label: 'Asset name', type: 'text', required: true, placeholder: 'e.g. Panel A-12' },
-    { key: 'note', label: 'Inspection note', type: 'text', required: true, placeholder: 'e.g. No visible damage' }
+    {
+      key: 'asset', label: 'Asset name', type: 'text', placeholder: 'e.g. Panel A-12',
+      hint: '3–24 characters; start and end with a letter or number.',
+      rules: { required: true, minLength: 3, maxLength: 24, pattern: '^[A-Za-z0-9][A-Za-z0-9 -]*[A-Za-z0-9]$', patternMessage: 'Use letters, numbers, spaces or hyphens; start and end with a letter or number.' }
+    },
+    {
+      key: 'note', label: 'Inspection note', type: 'text', placeholder: 'e.g. No visible damage',
+      hint: 'Describe the inspection in 10–120 characters.',
+      rules: { required: true, minLength: 10, maxLength: 120 }
+    }
   ],
   monitor: [
-    { key: 'device', label: 'Device ID', type: 'text', required: true, placeholder: 'e.g. Sensor-82' },
-    { key: 'threshold', label: 'Alert threshold (%)', type: 'number', required: true, min: 0, max: 100, placeholder: 'e.g. 80' }
+    {
+      key: 'device', label: 'Device ID', type: 'text', placeholder: 'e.g. Sensor-82',
+      hint: '2–10 letters, a hyphen, then 2–4 digits (Sensor-82).',
+      rules: { required: true, pattern: '^[A-Za-z]{2,10}-[0-9]{2,4}$', patternMessage: 'Use a device ID like Sensor-82.' }
+    },
+    {
+      key: 'threshold', label: 'Alert threshold (%)', type: 'number', placeholder: 'e.g. 80',
+      hint: 'Whole number between 0 and 100.',
+      rules: { required: true, min: 0, max: 100, integer: true }
+    }
   ]
 }

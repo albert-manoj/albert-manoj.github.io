@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { configurations, milestones, projects, skills } from './data.js'
+import { validateField } from './validation.js'
 
 function ProjectCard({ project, expanded, onToggle }) {
   return <article className="project" id={'project-' + project.id}><div className="project-graphic"><img src={project.graphic} alt={project.alt} /></div><div className="project-content"><span className="meta">{project.date}</span><h3>{project.title}</h3><p>{project.description}</p><div className="tags">{project.tags.map(tag => <span key={tag} className="tag">{tag}</span>)}</div><button type="button" className="detail-button" aria-expanded={expanded} aria-controls={'detail-' + project.id} onClick={onToggle}>{expanded ? 'Hide case details' : 'Explore case details'} <span aria-hidden="true">{expanded ? '−' : '+'}</span></button>{expanded && <div className="case-detail" id={'detail-' + project.id}><p>{project.detail}</p><h4>Outcome</h4><ul>{project.impact.map(item => <li key={item}>{item}</li>)}</ul>{project.id === 'network' && <a className="textlink" href="#playground">Try the illustrative form demo →</a>}</div>}</div></article>
@@ -19,21 +20,80 @@ function Projects({ filter, setFilter, expanded, toggleProject }) {
 function FormPlayground() {
   const [mode, setMode] = useState('inspection')
   const [values, setValues] = useState({})
-  const [touched, setTouched] = useState(false)
+  const [touched, setTouched] = useState({})
+  const [submitted, setSubmitted] = useState(false)
   const [checked, setChecked] = useState(false)
+  const [preview, setPreview] = useState('payload')
   const fields = configurations[mode]
-  function switchMode(next) { setMode(next); setValues({}); setTouched(false); setChecked(false) }
-  function error(field) {
+  const errors = Object.fromEntries(fields.map(field => [field.key, validateField(field, values[field.key])]))
+  const valid = fields.every(field => !errors[field.key])
+  const payload = Object.fromEntries(fields.map(field => {
     const value = values[field.key] ?? ''
-    if (!value.trim()) return 'Required field'
-    if (field.type === 'number' && (!Number.isFinite(Number(value)) || Number(value) < field.min || Number(value) > field.max)) return 'Enter a number between 0 and 100'
-    return ''
-  }
-  const valid = fields.every(f => !error(f))
-  const payload = Object.fromEntries(fields.map(f => [f.key, (f.type === 'number' && values[f.key] !== undefined && values[f.key] !== '') ? Number(values[f.key]) : (values[f.key] ?? '')]))
-  return <section className="feature" id="playground" aria-labelledby="demo-title"><div><p className="eyebrow">Engineering concept</p><h2 id="demo-title">Change the configuration.<br/>Change the UI.</h2><p>One approach used in my network monitoring work was to derive interfaces from structured configuration rather than hard-code every variation. Try both modes, enter values and validate the resulting payload. This is an illustrative React implementation, not original client code.</p><p className="demo-tip">No data is sent or stored. Everything happens locally in the browser.</p></div>
-    <div className="demo"><div className="demo-top"><strong>Form playground</strong><span className="demo-label">Live React demo</span></div><div className="demo-inner"><form onSubmit={e => {e.preventDefault();setTouched(true);setChecked(true)}} noValidate><div className="tabs" role="group" aria-label="Form configuration">{['inspection','monitor'].map(item => <button type="button" key={item} aria-pressed={mode === item} onClick={() => switchMode(item)}>{item[0].toUpperCase()+item.slice(1)}</button>)}</div><div className="form-fields">{fields.map(field => <div key={field.key}><label htmlFor={'demo-' + field.key}>{field.label}</label><input id={'demo-' + field.key} type={field.type} min={field.min} max={field.max} required={field.required} aria-invalid={touched && !!error(field)} aria-describedby={touched && error(field) ? 'error-'+field.key : undefined} placeholder={field.placeholder} value={values[field.key] ?? ''} onChange={e => {setValues(prev => ({...prev,[field.key]: e.target.value}));setChecked(false)}}/>{touched && error(field) && <span id={'error-'+field.key} className="field-error">{error(field)}</span>}</div>)}</div><div className="demo-actions"><button type="submit" className="validate">Validate</button><button type="button" onClick={() => {setValues({});setTouched(false);setChecked(false)}}>Reset</button></div></form><div><p className="preview-label">Live JSON payload</p><pre className="schema" aria-live="polite">{JSON.stringify({ configuration: mode, fields: payload }, null, 2)}</pre></div></div><div role="status" className={'demo-foot ' + (checked ? (valid ? 'valid' : 'invalid') : '')}>{checked ? (valid ? '✓ Validation passed. Payload is ready.' : 'Please correct the highlighted fields.') : 'Choose a mode and change the inputs to update the payload.'}</div></div>
-  </section>
+    return [field.key, field.type === 'number' && value !== '' && Number.isFinite(Number(value)) ? Number(value) : value]
+  }))
+  function reset() { setValues({}); setTouched({}); setSubmitted(false); setChecked(false) }
+  function switchMode(next) { setMode(next); reset() }
+  const displayed = preview === 'payload'
+    ? { configuration: mode, fields: payload }
+    : { configuration: mode, fields: fields.map(({ key, type, rules }) => ({ key, type, rules })) }
+  return (
+    <section className="feature" id="playground" aria-labelledby="demo-title">
+      <div>
+        <p className="eyebrow">Engineering concept</p>
+        <h2 id="demo-title">Change the configuration.<br/>Change the UI.</h2>
+        <p>One approach used in my network monitoring work was to derive interfaces and validation rules from structured configuration instead of hard-coding every variation. Switch modes and try invalid inputs to see the same components enforce different rules. This is an illustrative React implementation, not original client code.</p>
+        <p className="demo-tip">No data is sent or stored. Everything happens locally in the browser.</p>
+      </div>
+      <div className="demo">
+        <div className="demo-top"><strong>Form playground</strong><span className="demo-label">Live React demo</span></div>
+        <div className="demo-inner">
+          <form onSubmit={e => { e.preventDefault(); setSubmitted(true); setChecked(true) }} noValidate>
+            <div className="tabs" role="group" aria-label="Form configuration">
+              {Object.keys(configurations).map(item => <button type="button" key={item} aria-pressed={mode === item} onClick={() => switchMode(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
+            </div>
+            <div className="form-fields">
+              {fields.map(field => {
+                const showError = (submitted || touched[field.key]) && !!errors[field.key]
+                const hintId = 'hint-' + field.key
+                const errorId = 'error-' + field.key
+                return (
+                  <div key={field.key}>
+                    <label htmlFor={'demo-' + field.key}>{field.label}</label>
+                    <input
+                      id={'demo-' + field.key}
+                      type={field.type}
+                      min={field.rules.min}
+                      max={field.rules.max}
+                      step={field.rules.integer ? 1 : undefined}
+                      required={field.rules.required}
+                      aria-invalid={showError}
+                      aria-describedby={showError ? hintId + ' ' + errorId : hintId}
+                      placeholder={field.placeholder}
+                      value={values[field.key] ?? ''}
+                      onBlur={() => setTouched(prev => ({ ...prev, [field.key]: true }))}
+                      onChange={e => { setValues(prev => ({ ...prev, [field.key]: e.target.value })); setChecked(false) }}
+                    />
+                    <span id={hintId} className="field-hint">{field.hint}</span>
+                    {showError && <span id={errorId} className="field-error">{errors[field.key]}</span>}
+                  </div>
+                )
+              })}
+            </div>
+            <div className="demo-actions"><button type="submit" className="validate">Validate</button><button type="button" onClick={reset}>Reset</button></div>
+          </form>
+          <div>
+            <div className="tabs preview-tabs" role="group" aria-label="JSON preview">
+              <button type="button" aria-pressed={preview === 'payload'} onClick={() => setPreview('payload')}>Live payload</button>
+              <button type="button" aria-pressed={preview === 'rules'} onClick={() => setPreview('rules')}>Validation rules</button>
+            </div>
+            <p className="preview-label">{preview === 'payload' ? 'Live JSON payload' : 'Validation rule configuration'}</p>
+            <pre className="schema" aria-live="polite">{JSON.stringify(displayed, null, 2)}</pre>
+          </div>
+        </div>
+        <div role="status" className={'demo-foot ' + (checked ? (valid ? 'valid' : 'invalid') : '')}>{checked ? (valid ? '✓ Validation passed. Payload is ready.' : 'Please correct the highlighted fields.') : 'Choose a mode and try the configured validation rules.'}</div>
+      </div>
+    </section>
+  )
 }
 
 function Experience({ onProject }) {
