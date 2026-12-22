@@ -1,15 +1,7 @@
-import React, { useState } from 'react'
-import { createRoot } from 'react-dom/client'
-import { configurations, linkedin, milestones, projects, skills } from './data.js'
-import './styles.css'
+'use client'
 
-function Nav() {
-  return <><a className="skip" href="#main">Skip to content</a><nav className="nav" aria-label="Main navigation"><div className="wrap"><a className="brand" href="#top"><span className="logo">AM</span><span>Albert Manoj</span></a><div className="links"><a href="#work">Work</a><a href="#playground">Demo</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a className="navcta" href={linkedin}>LinkedIn</a></div></div></nav></>
-}
-
-function Hero() {
-  return <><section className="hero" id="top"><div><p className="eyebrow">Frontend engineering · Bangalore, India</p><h1>Complex data.<br/><span>Clear interfaces.</span></h1><p>I'm Albert Manoj, a frontend-focused software engineer with 5+ years of experience building enterprise dashboards, configuration-driven applications and reusable UI components.</p><div className="actions"><a className="btn primary" href="#work">Explore my work</a><a className="btn" href={linkedin}>Connect on LinkedIn</a></div></div><div className="hero-visual"><div className="chrome"><b>AM / ENGINEERING</b><span>2021–2026</span></div><div className="visual-head"><h2>Engineering at the interface</h2><p>From structured data and services to intuitive, responsive experiences.</p></div><div className="metrics-mini"><div className="readout"><b>5+</b><small>Years of experience</small></div><div className="readout"><b>30%</b><small>Reduction in feature development time</small></div><div className="readout"><b>UI</b><small>Reusable components</small></div><div className="readout"><b>API</b><small>Full-stack integration</small></div></div><div className="flow" aria-label="Data to user interface flow"><span>Data</span><i/><span>API</span><i/><span>UI</span><i/><span>User</span></div><p className="caption">Angular · TypeScript · React · Node.js</p></div></section><div className="impact" aria-label="Selected reported engineering results"><article><strong>70%+</strong><p>Less campaign form-development effort with a JSON-driven Angular interface.</p></article><article><strong>50%+</strong><p>Fewer operational and validation bugs in the network monitoring project.</p></article><article><strong>90%+</strong><p>Lower processing overhead for an optimized PrimeNG table hover calculation.</p></article></div></>
-}
+import { useState } from 'react'
+import { configurations, milestones, projects, skills } from './data.js'
 
 function ProjectCard({ project, expanded, onToggle }) {
   return <article className="project" id={'project-' + project.id}><div className="project-graphic"><img src={project.graphic} alt={project.alt} /></div><div className="project-content"><span className="meta">{project.date}</span><h3>{project.title}</h3><p>{project.description}</p><div className="tags">{project.tags.map(tag => <span key={tag} className="tag">{tag}</span>)}</div><button type="button" className="detail-button" aria-expanded={expanded} aria-controls={'detail-' + project.id} onClick={onToggle}>{expanded ? 'Hide case details' : 'Explore case details'} <span aria-hidden="true">{expanded ? '−' : '+'}</span></button>{expanded && <div className="case-detail" id={'detail-' + project.id}><p>{project.detail}</p><h4>Outcome</h4><ul>{project.impact.map(item => <li key={item}>{item}</li>)}</ul>{project.id === 'network' && <a className="textlink" href="#playground">Try the illustrative form demo →</a>}</div>}</div></article>
@@ -57,12 +49,11 @@ function Skills() {
   return <section id="skills" className="skill-section"><div className="section-head"><div><p className="eyebrow">Technical toolkit</p><h2>Skills &amp; foundations</h2></div><p>Computer Engineering, B.E. (Mumbai University, 2019) · Diploma (Government Polytechnic, Ratnagiri, 2016).</p></div><div className="skill-search"><label htmlFor="skill-search">Search skills</label><div className="search-row"><input id="skill-search" type="search" placeholder="e.g. Angular, SQL, React" value={search} onChange={e => setSearch(e.target.value)}/>{search && <button className="filter-clear" onClick={() => setSearch('')}>Clear</button>}</div><span className="result-count" role="status">{count} {count === 1 ? 'match' : 'matches'}</span></div><div className="skill-groups">{matching.filter(group=>group.items.length).map(group=><article className="skill-group" key={group.title}><h3>{group.title}</h3><div className="tags">{group.items.map(item => <span className="tag" key={item}>{item}</span>)}</div></article>)}</div>{count===0 && <p className="empty-state">No skills match that search. Try a different term.</p>}</section>
 }
 
-function App(){
+export default function Portfolio(){
   const [filter,setFilter]=useState('All')
   const [expanded,setExpanded]=useState([])
   function toggleProject(id){setExpanded(old=>old.includes(id)?old.filter(item=>item!==id):[...old,id])}
   function openProject(id) {setFilter('All'); setExpanded(old=>old.includes(id)?old:[...old,id]); requestAnimationFrame(()=>document.getElementById('project-'+id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))}
-  return <><Nav/><main id="main" className="wrap"><Hero/><Projects filter={filter} setFilter={setFilter} expanded={expanded} toggleProject={toggleProject}/><FormPlayground/><Experience onProject={openProject}/><Skills/></main><footer className="footer"><div className="wrap"><div><h2>Albert Manoj</h2><p>Frontend software engineer · Bangalore, India</p></div><a className="btn primary" href={linkedin}>Connect on LinkedIn</a></div></footer></>
+  return <><Projects filter={filter} setFilter={setFilter} expanded={expanded} toggleProject={toggleProject}/><FormPlayground/><Experience onProject={openProject}/><Skills/></>
 }
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>)

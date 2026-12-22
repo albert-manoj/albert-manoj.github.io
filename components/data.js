@@ -1,7 +1,7 @@
-import networkGraphic from './assets/project-1.svg'
-import inspectionGraphic from './assets/project-2.svg'
-import migrationGraphic from './assets/project-3.svg'
-import reactGraphic from './assets/project-4.svg'
+const networkGraphic = '/graphics/project-1.svg'
+const inspectionGraphic = '/graphics/project-2.svg'
+const migrationGraphic = '/graphics/project-3.svg'
+const reactGraphic = '/graphics/project-4.svg'
 
 export const linkedin = 'https://www.linkedin.com/in/albert-manoj/'
 
